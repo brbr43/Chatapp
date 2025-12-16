@@ -1,0 +1,81 @@
+digraph ERD {
+  graph [
+    rankdir=LR,
+    splines=ortho,
+    nodesep=0.55,
+    ranksep=0.9,
+    bgcolor="white",
+    fontname="Helvetica"
+  ];
+  node [shape=box, style="rounded,filled", fillcolor="#F7F9FC", color="#2B2B2B", fontname="Helvetica", fontsize=10, margin="0.16,0.10"];
+  edge [color="#6B7280", penwidth=1.1, arrowsize=0.8, fontname="Helvetica", fontsize=9];
+
+  USERS [label="users\nPK id\nemail (unique)\nphone (unique)"]; 
+  ROLES [label="roles\nPK id\ncode (unique)"]; 
+  USER_ROLES [label="user_roles\nPK (user_id, role_id)"]; 
+
+  USER_ADDRESSES [label="user_addresses\nPK id\nFK user_id"]; 
+  USER_HEALTH_PROFILE [label="user_health_profile\nPK/FK user_id"]; 
+  USER_SETTINGS [label="user_settings\nPK/FK user_id"]; 
+  VERIFICATION_CODES [label="verification_codes\nPK id\nFK user_id"]; 
+
+  COACH_PROFILES [label="coach_profiles\nPK/FK user_id\napproved fields"]; 
+  TRAINING_REQUESTS [label="training_requests\nPK id\nFK rider_user_id\nFK coach_user_id\nFK reviewed_by_admin_user_id"]; 
+  TRAINING_ASSIGNMENTS [label="training_assignments\nPK id\nFK rider_user_id\nFK coach_user_id"]; 
+
+  RIDES [label="rides\nPK id\nFK created_by_user_id"]; 
+  RIDE_SAVES [label="ride_saves\nPK (user_id, ride_id)"]; 
+  RIDE_PARTICIPANTS [label="ride_participants\nPK id\nFK ride_id\nFK user_id\nrole_at_join"]; 
+
+  RIDE_SESSIONS [label="ride_sessions\nPK id\nFK ride_participant_id"]; 
+  RIDE_SESSION_POINTS [label="ride_session_points\nPK id\nFK ride_session_id\nts, lat,lng,speed"]; 
+  RIDE_SESSION_SEGMENTS [label="ride_session_segments\nPK id\nFK ride_session_id\nper 2km segment"]; 
+  RIDE_SESSION_SUMMARIES [label="ride_session_summaries\nPK/FK ride_session_id\ndistance,time,calories,points"]; 
+
+  USER_STATS [label="user_stats\nPK/FK user_id\naggregates"]; 
+  POINT_TRANSACTIONS [label="point_transactions\nPK id\nFK user_id"]; 
+  BADGES [label="badges\nPK id"]; 
+  USER_BADGES [label="user_badges\nPK (user_id, badge_id)"]; 
+
+  EVENTS [label="events\nPK id\nFK created_by_user_id"]; 
+  EVENT_REGISTRATIONS [label="event_registrations\nPK id\nFK event_id\nFK user_id"]; 
+
+  // Auth & profile
+  USERS -> USER_ROLES [label="1..*", arrowhead=none];
+  ROLES -> USER_ROLES [label="1..*", arrowhead=none];
+
+  USERS -> USER_ADDRESSES [label="1..*", arrowhead=none];
+  USERS -> USER_HEALTH_PROFILE [label="0..1", arrowhead=none];
+  USERS -> USER_SETTINGS [label="0..1", arrowhead=none];
+  USERS -> VERIFICATION_CODES [label="0..*", arrowhead=none];
+
+  // Coaches & training
+  USERS -> COACH_PROFILES [label="0..1", arrowhead=none];
+  USERS -> TRAINING_REQUESTS [label="rider 0..*", arrowhead=none];
+  COACH_PROFILES -> TRAINING_REQUESTS [label="coach 0..*", arrowhead=none];
+  USERS -> TRAINING_ASSIGNMENTS [label="rider 0..*", arrowhead=none];
+  COACH_PROFILES -> TRAINING_ASSIGNMENTS [label="coach 0..*", arrowhead=none];
+
+  // Rides
+  USERS -> RIDES [label="creates 0..*", arrowhead=none];
+  RIDES -> RIDE_PARTICIPANTS [label="0..*", arrowhead=none];
+  USERS -> RIDE_PARTICIPANTS [label="joins 0..*", arrowhead=none];
+  USERS -> RIDE_SAVES [label="saves 0..*", arrowhead=none];
+  RIDES -> RIDE_SAVES [label="saved_by 0..*", arrowhead=none];
+
+  RIDE_PARTICIPANTS -> RIDE_SESSIONS [label="0..*", arrowhead=none];
+  RIDE_SESSIONS -> RIDE_SESSION_POINTS [label="0..*", arrowhead=none];
+  RIDE_SESSIONS -> RIDE_SESSION_SEGMENTS [label="0..*", arrowhead=none];
+  RIDE_SESSIONS -> RIDE_SESSION_SUMMARIES [label="0..1", arrowhead=none];
+
+  // Stats & gamification
+  USERS -> USER_STATS [label="0..1", arrowhead=none];
+  USERS -> POINT_TRANSACTIONS [label="0..*", arrowhead=none];
+  USERS -> USER_BADGES [label="0..*", arrowhead=none];
+  BADGES -> USER_BADGES [label="0..*", arrowhead=none];
+
+  // Events
+  USERS -> EVENTS [label="creates 0..*", arrowhead=none];
+  EVENTS -> EVENT_REGISTRATIONS [label="0..*", arrowhead=none];
+  USERS -> EVENT_REGISTRATIONS [label="0..*", arrowhead=none];
+}
