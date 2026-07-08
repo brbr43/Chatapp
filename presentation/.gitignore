@@ -1,0 +1,7 @@
+# Generated / intermediate artifacts
+assets/processed/
+render/
+*.pdf
+sheet1.png
+sheet2.png
+check.png
