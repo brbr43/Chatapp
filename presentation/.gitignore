@@ -1,0 +1,5 @@
+__pycache__/
+_processed/
+preview/
+*.pdf
+icons_sheet.png
